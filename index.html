@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Station Ordering & Disorder Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="hero__text">
+          <p class="eyebrow">Level 1 · Recovery Console</p>
+          <h1>Station Ordering & Disorder Analysis</h1>
+          <p class="subtitle">
+            Convert two-letter station IDs into numeric signals, restore the ascending
+            sequence, and measure disorder using inversion count.
+          </p>
+          <div class="formula" aria-label="Signal value formula">
+            <span>Value</span>
+            <span>=</span>
+            <span>ASCII(letter1) + ASCII(letter2)</span>
+          </div>
+          <div class="tech-tags" role="list">
+            <span class="tech-tag" role="listitem">Protocol ASCII v2.1</span>
+            <span class="tech-tag" role="listitem">Registry Node A-19</span>
+            <span class="tech-tag tech-tag--pulse" role="listitem">Sync Window Live</span>
+          </div>
+          <div class="signal-strip" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="hero__actions">
+            <button class="btn btn--primary" id="computeBtn">Run Recovery</button>
+            <button class="btn btn--ghost" id="resetBtn">Restore Defaults</button>
+          </div>
+        </div>
+        <div class="hero__panel">
+          <div class="panel__header">
+            <h2>Input Stations</h2>
+            <span class="badge" id="stationCount">14 stations</span>
+          </div>
+          <label class="sr-only" for="stationsInput">Station IDs</label>
+          <textarea
+            id="stationsInput"
+            spellcheck="false"
+            aria-describedby="inputHint"
+          ></textarea>
+          <p class="hint" id="inputHint">
+            Enter two-letter IDs separated by commas, spaces, or new lines.
+          </p>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="stats">
+          <div class="stat" aria-live="polite">
+            <p class="stat__label">Inversion Count</p>
+            <p class="stat__value" id="inversionCount">—</p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Smallest Signal</p>
+            <p class="stat__value" id="minValue">—</p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Largest Signal</p>
+            <p class="stat__value" id="maxValue">—</p>
+          </div>
+          <div class="stat">
+            <p class="stat__label">Recovery Status</p>
+            <p class="stat__value" id="statusText">Awaiting input</p>
+          </div>
+        </section>
+
+        <section class="grid">
+          <article class="card">
+            <div class="card__header">
+              <h3>Original Order</h3>
+              <p>Signal value for each station in the corrupted registry.</p>
+            </div>
+            <div class="chip-grid" id="originalList"></div>
+          </article>
+
+          <article class="card">
+            <div class="card__header">
+              <h3>Recovered Order</h3>
+              <p>Stations sorted by ascending signal value.</p>
+            </div>
+            <div class="chip-grid" id="sortedList"></div>
+          </article>
+        </section>
+
+        <section class="card table-card">
+          <div class="card__header">
+            <h3>Station Signal Table</h3>
+            <p>Detailed breakdown of each station and its computed value.</p>
+          </div>
+          <div class="table" role="table" aria-label="Station values">
+            <div class="table__row table__row--head" role="row">
+              <span role="columnheader">Station</span>
+              <span role="columnheader">Signal Value</span>
+              <span role="columnheader">Original Position</span>
+              <span role="columnheader">Sorted Position</span>
+            </div>
+            <div id="tableBody"></div>
+          </div>
+        </section>
+
+        <section class="card level2">
+          <div class="level2__header">
+            <div>
+              <p class="eyebrow">Level 2 · Dependency Resolution</p>
+              <h3>Activation Sequence Constraints</h3>
+            </div>
+            <span class="badge">Matrix Reference</span>
+          </div>
+          <div class="level2__grid">
+            <div class="level2__text">
+              <p>
+                With the station registry restored, each station now depends on signals
+                from others. Use the dependency matrix to build a valid activation
+                sequence that satisfies all prerequisites.
+              </p>
+              <ul class="bullet-list">
+                <li>Activate every station exactly once.</li>
+                <li>Respect all dependency constraints.</li>
+                  <li>Use the sorted Level 1 order as the layout reference.</li>
+              </ul>
+              <div class="tech-note">
+                Constraint: If station X depends on station Y, activate Y first.
+              </div>
+            </div>
+            <div class="level2__matrix">
+              <div class="matrix-meta">
+                <div>
+                    <p class="matrix-title">Matrix Order (Level 1 Sorted)</p>
+                  <div class="matrix-order" id="matrixOrder"></div>
+                </div>
+                <div class="matrix-legend">Click cells to toggle · Rows depend on columns</div>
+              </div>
+              <div class="matrix-scroll">
+                <div
+                  class="matrix-grid"
+                  id="matrixGrid"
+                  role="table"
+                  aria-label="Dependency matrix"
+                ></div>
+              </div>
+              <div class="matrix-results">
+                <div>
+                  <p class="matrix-title">Topological Order</p>
+                  <div class="matrix-order" id="topoOrder"></div>
+                </div>
+                <div class="matrix-legend" id="topoStatus">Awaiting matrix</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
